@@ -1405,24 +1405,43 @@
       const sg = K.signs[qian.num - 1];
       qSay(K.jiaoSay);
       qPose("think");
-      const tap = motion.ok !== true;
-      qStage(`${K === L
-          ? `<div class="stick">${sg.short}${zhNum(sg.no)}</div>
-        <p class="qian-num">抽到：${sg.ke}第${zhNum(sg.no)}首</p>`
-          : `<div class="stick">第${zhNum(qian.num)}籤 ${sg.gan}</div>
-        <p class="qian-num">抽到：第${zhNum(qian.num)}籤・${sg.gan}${sg.wx}</p>`}
-        ${tap ? "" : `<p class="motion-hint">握緊手機，往上輕輕一甩，就能擲筊！<small>手機別真的丟出去喔！</small></p>`}
-        <button class="btn ${tap ? "primary" : "ghost"}" id="qJiao">${tap ? "擲筊" : "點這裡擲筊"}</button>`);
+      // 這一步只看籤、不偵測動作：一定要點「拿起筊杯」才進到擲筊，免得還在搖就把筊擲出去
+      qStage(`${qStickHtml(true)}
+        <button class="btn primary" id="qReady" disabled>拿起筊杯</button>`);
       SFX.drop(reduceMotion ? 0 : .18);   // CSS stickDrop 在 .18 秒落到桌上
-      $("qJiao").onclick = qianJiao;
-      if (!tap) {
-        // 先等一下再開始偵測，免得剛搖完籤的餘震直接把筊擲出去
-        motion.timer = setTimeout(() => motionListen(FLICK, {
-          onDone: () => { buzz(60); qianJiao(); },
-          onNone: () => {},
-        }), 900);
-      }
+      $("qReady").onclick = qianHold;
+      // 籤落定之後按鈕才能按，免得連點把這一步跳過去
+      setTimeout(() => { if ($("qReady")) $("qReady").disabled = false; }, reduceMotion ? 300 : 900);
     }, delay);
+  }
+  function qStickHtml(big) {
+    const sg = K.signs[qian.num - 1];
+    const label = K === L ? `${sg.ke}第${zhNum(sg.no)}首` : `第${zhNum(qian.num)}籤・${sg.gan}${sg.wx}`;
+    if (!big) return `<p class="qian-num">抽到：${label}</p>`;
+    return `${K === L ? `<div class="stick">${sg.short}${zhNum(sg.no)}</div>`
+                      : `<div class="stick">第${zhNum(qian.num)}籤 ${sg.gan}</div>`}
+      <p class="qian-num">抽到：${label}</p>`;
+  }
+  // 捧著筊杯準備擲：確認好了再擲
+  function qianHold() {
+    motionStop();
+    qPose("default");
+    const tap = motion.ok !== true;
+    qSay(tap ? "雙手捧著筊杯，心裡默念剛剛想問的事。準備好了，就按「擲筊」。"
+             : "雙手捧著筊杯，心裡默念剛剛想問的事。準備好了，再往上輕輕一甩。");
+    qStage(`${qStickHtml(false)}
+      <div class="jiao-pair">${jiaoSvg("flat", "hold a")}${jiaoSvg("round", "hold b")}</div>
+      ${tap ? "" : `<p class="motion-hint" id="qHint">等一下…<small>手機別真的丟出去喔！</small></p>`}
+      <button class="btn ${tap ? "primary" : "ghost"}" id="qJiao">${tap ? "擲筊" : "點這裡擲筊"}</button>`);
+    $("qJiao").onclick = qianJiao;
+    if (!tap) {
+      // 停一下再開始偵測，讓人先看清楚、把手機拿穩
+      motion.timer = setTimeout(() => {
+        if (!$("qHint")) return;   // 已經離開這個畫面
+        $("qHint").firstChild.textContent = "準備好了！握緊手機，往上輕輕一甩";
+        motionListen(FLICK, { onDone: () => { buzz(60); qianJiao(); }, onNone: () => {} });
+      }, 1200);
+    }
   }
   function qianJiao() {
     motionStop();

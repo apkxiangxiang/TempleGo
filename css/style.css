@@ -695,6 +695,10 @@ h1 {
   92% { transform: translateY(0) rotate(722deg); }
   100% { transform: translateY(0) rotate(720deg); }
 }
+/* 捧在手上、還沒擲：輕輕上下浮 */
+.jiao.hold { animation: jiaoHold 2.4s ease-in-out infinite; }
+.jiao.hold.b { animation-delay: -.6s; }
+@keyframes jiaoHold { 50% { transform: translateY(-8px) rotate(-3deg); } }
 .jiao-result { margin: 0; min-height: 3.2em; font-size: 16px; color: var(--text-soft); }
 .jiao-result b { display: block; font: 900 26px var(--serif); color: var(--gold); letter-spacing: .1em; }
 
@@ -778,7 +782,7 @@ h1 {
 }
 .qian-paper.lao .fruit-note b { color: #8e1f16; }
 .qian-card { width: min(100%, 300px); border-radius: 8px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
-@media (prefers-reduced-motion: reduce) { .tube.shaking, .tube.jolt, .jiao.toss, .stick, .qian-paper { animation: none; } .tube-sticks { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tube.shaking, .tube.jolt, .jiao.toss, .jiao.hold, .stick, .qian-paper { animation: none; } .tube-sticks { transition: none; } }
 
 /* ---------- 集章卡 ---------- */
 .stamp-chip {
