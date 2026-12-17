@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TempleGo 素材包使用引導｜第五小組</title>
+<style>
+  :root { --ink:#2b2420; --sub:#6b5e55; --line:#e6dccf; --bg:#faf6f0; --card:#fff; --red:#a8322a; --gold:#b8862b; --ok:#2f7d4f; --warn:#b5651d; --no:#a8322a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif; color:var(--ink); background:var(--bg); line-height:1.75; }
+  .wrap { max-width:960px; margin:0 auto; padding:32px 20px 80px; }
+  header { border-bottom:3px solid var(--red); padding-bottom:20px; margin-bottom:28px; }
+  .eyebrow { color:var(--red); font-weight:700; letter-spacing:.15em; font-size:14px; }
+  h1 { font-size:32px; margin:6px 0 4px; }
+  .lead { color:var(--sub); margin:0; }
+  h2 { font-size:22px; margin:44px 0 12px; padding-left:12px; border-left:5px solid var(--red); }
+  h3 { font-size:17px; margin:26px 0 8px; }
+  nav { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+  nav ol { margin:0; padding-left:22px; columns:2; }
+  a { color:var(--red); }
+  code { background:#f1e9dd; padding:1px 6px; border-radius:4px; font-family:Consolas,"Courier New",monospace; font-size:.92em; }
+  pre { background:#2b2420; color:#f6efe4; padding:14px 16px; border-radius:8px; overflow-x:auto; font-size:14px; line-height:1.6; }
+  pre code { background:none; padding:0; color:inherit; }
+  table { width:100%; border-collapse:collapse; background:var(--card); margin:8px 0; font-size:15px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#f3ebe0; }
+  .team { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:12px; }
+  .team div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 8px; text-align:center; font-size:20px; font-weight:700; letter-spacing:.1em; }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps > li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px 14px 56px; margin:10px 0; position:relative; }
+  .steps > li::before { content:counter(s); position:absolute; left:16px; top:14px; width:28px; height:28px; border-radius:50%; background:var(--red); color:#fff; font-weight:700; text-align:center; line-height:28px; }
+  .tip { background:#fff8e6; border:1px solid #efd9a6; border-radius:8px; padding:10px 14px; margin:12px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+  .grid figure { margin:0; background:var(--card); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .grid img { width:100%; height:120px; object-fit:cover; display:block; background:#eee6da; }
+  .grid img.contain { object-fit:contain; padding:6px; }
+  .grid figcaption { padding:6px 8px 8px; font-size:13px; line-height:1.45; }
+  .grid figcaption b { display:block; font-size:13.5px; }
+  .grid figcaption code { font-size:11.5px; word-break:break-all; }
+  .tag { display:inline-block; font-size:12px; font-weight:700; padding:0 7px; border-radius:10px; color:#fff; margin-top:3px; }
+  .ok { background:var(--ok); } .warn { background:var(--warn); } .no { background:var(--no); }
+  footer { margin-top:56px; border-top:1px solid var(--line); padding-top:16px; color:var(--sub); font-size:14px; }
+  @media (max-width:640px) { nav ol { columns:1; } .team { grid-template-columns:repeat(2,1fr); } h1 { font-size:26px; } }
+  @media print { body { background:#fff; } .grid img { height:90px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">素材包・使用引導</div>
+  <h1>TempleGo：東勢泰興宮手機導覽</h1>
+  <p class="lead">逢甲大學 115 鄉村永續與數位轉譯課程・第五小組<br>
+  由在地導覽員「志永哥」帶路，介紹台中東勢大茅埔泰興宮（三山國王廟）與庄頭故事的手機導覽網站。</p>
+</header>
+
+<nav>
+  <ol>
+    <li><a href="#team">組員名單</a></li>
+    <li><a href="#open">三種打開方式</a></li>
+    <li><a href="#inside">素材包裡有什麼</a></li>
+    <li><a href="#reuse">重新使用：改成自己的導覽</a></li>
+    <li><a href="#publish">放上網路給別人用</a></li>
+    <li><a href="#assets">素材目錄（附縮圖）</a></li>
+    <li><a href="#rights">使用範圍與授權</a></li>
+    <li><a href="#notin">沒有放進來的東西</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="team">1. 組員名單</h2>
+<p>逢甲大學 115 鄉村永續與數位轉譯課程　第五小組</p>
+<div class="team">
+  <div>林嗣翰</div>
+  <div>江柔萱</div>
+  <div>龎靚伊</div>
+  <div>貝金翔</div>
+</div>
+<p style="margin-top:14px">特別感謝大茅埔調查團：志永哥、哲銘哥、組寧、David 哥、邱大哥，以及張圭熒老師。</p>
+
+<!-- ============================================================ -->
+<h2 id="open">2. 三種打開方式</h2>
+
+<h3>方式 A：直接看線上版（最快，不用安裝）</h3>
+<p>用手機或電腦打開 <a href="https://pang-yiyi.github.io/TempleGo/" target="_blank">https://pang-yiyi.github.io/TempleGo/</a>。
+這是手機優先的網站，用電腦看時建議按 <code>F12</code> 後切換成手機尺寸（Chrome 左上角的手機圖示）。</p>
+
+<h3>方式 B：在自己電腦上打開這個素材包（Windows）</h3>
+<ol class="steps">
+  <li>把素材包解壓縮到任何資料夾（<b>不要</b>在壓縮檔裡直接開）。</li>
+  <li>雙擊 <code>開啟網站.bat</code>，瀏覽器會自動打開 <code>http://localhost:8000</code>。</li>
+  <li>看完後關掉黑色視窗就會停止。</li>
+</ol>
+<div class="tip">需要電腦裝有 <a href="https://www.python.org/downloads/" target="_blank">Python 3</a>（安裝時勾選「Add python.exe to PATH」）。<br>
+<b>不能直接雙擊 <code>index.html</code></b>：瀏覽器的安全限制會讓環景照片和離線功能失效，一定要透過上面的方式用網址開。</div>
+
+<h3>方式 C：Mac 或其他電腦</h3>
+<p>打開「終端機」，進到素材包資料夾後輸入：</p>
+<pre><code>cd 素材包解壓縮後的資料夾
+python3 -m http.server 8000</code></pre>
+<p>再用瀏覽器開 <code>http://localhost:8000</code>。</p>
+
+<div class="tip">環景功能用到網路上的 Pannellum 套件，本機預覽時電腦需要連網。「轉動手機看」（陀螺儀）只在 https 網址下有效，請用線上版在手機上測。</div>
+
+<!-- ============================================================ -->
+<h2 id="inside">3. 素材包裡有什麼</h2>
+<table>
+  <tr><th style="width:34%">檔案／資料夾</th><th>內容</th></tr>
+  <tr><td><code>使用引導.html</code></td><td>就是這份說明</td></tr>
+  <tr><td><code>開啟網站.bat</code></td><td>Windows 一鍵本機預覽</td></tr>
+  <tr><td><code>README.md</code></td><td>給開發者的完整技術說明（內容格式、二十支籤一覽、待確認清單）</td></tr>
+  <tr><td><code>index.html</code></td><td>網站的畫面骨架</td></tr>
+  <tr><td><code>js/data.js</code> ★</td><td><b>所有內容都在這裡</b>：對白、熱點位置、問答題、籤詩、照片來源、致謝名單</td></tr>
+  <tr><td><code>js/app.js</code></td><td>互動邏輯（對話、問答、環景、蓋章、求籤、籤卡）</td></tr>
+  <tr><td><code>js/sfx.js</code></td><td>求籤音效</td></tr>
+  <tr><td><code>css/style.css</code></td><td>樣式與動畫</td></tr>
+  <tr><td><code>sw.js</code>、<code>manifest.webmanifest</code></td><td>離線使用、加到手機主畫面的設定</td></tr>
+  <tr><td><code>assets/photos/</code></td><td>實景照片與半圈環景（WebP）</td></tr>
+  <tr><td><code>assets/img/</code></td><td>志永哥人像、插畫、鳥瞰圖、大茅埔總覽圖</td></tr>
+  <tr><td><code>assets/sfx/</code>、<code>assets/voice/</code></td><td>求籤音效、志永哥 AI 語音（6 句）</td></tr>
+  <tr><td><code>assets/icons/</code></td><td>網站圖示</td></tr>
+  <tr><td><code>docs/qian/</code></td><td>二十支「大茅埔山水籤」籤卡截圖（簡報、教材可直接用）</td></tr>
+  <tr><td><code>tools/voice/</code></td><td>產生 AI 語音的工具程式（需另外準備聲音樣本，一般使用不需要）</td></tr>
+</table>
+
+<h3>網站的體驗流程</h3>
+<p>開場（志永哥）→ 大茅埔總覽圖（四營與泰興宮）→ 泰興宮鳥瞰圖 → 六個導覽點（廟埕、三川門、龍邊階梯、正殿、後殿弼教堂、龍神）→ 每站對話、找細節、問答 → 蓋章 → 集滿六章領完成卡。<br>
+地圖右上角另有「大茅埔山水籤」：搖手機求籤、甩手機擲筊，可存成籤卡。</p>
+
+<!-- ============================================================ -->
+<h2 id="reuse">4. 重新使用：改成自己的導覽</h2>
+<p>這個網站的設計是<b>「內容和程式分開」</b>：要換成別的廟、別的社區，原則上只要改 <code>js/data.js</code> 和換照片，不用動程式。用任何文字編輯器（記事本也可以，推薦 <a href="https://code.visualstudio.com/" target="_blank">VS Code</a>）打開即可。</p>
+
+<table>
+  <tr><th style="width:30%">想做的事</th><th>改哪裡</th></tr>
+  <tr><td>改廟名、副標</td><td><code>data.js</code> 最上面的 <code>temple</code></td></tr>
+  <tr><td>換導覽員的名字、介紹、照片</td><td><code>data.js</code> 的 <code>guide</code>；照片放進 <code>assets/img/</code>，在 <code>styles</code> 裡改路徑。不想用真人照可把 <code>style</code> 改成 <code>"q"</code>（Q 版插畫）</td></tr>
+  <tr><td>改某一站的對白</td><td><code>data.js</code> 的 <code>stops</code> → 該站的 <code>script</code>，每一句是 <code>{ say: "……" }</code></td></tr>
+  <tr><td>改問答題</td><td>同上，找 <code>type: "choice"</code>（選擇題）或 <code>type: "quiz"</code>（在照片上點答案）</td></tr>
+  <tr><td>照片上的發光點</td><td>該站的 <code>hotspots</code>，<code>x</code>、<code>y</code> 是照片寬高的百分比</td></tr>
+  <tr><td>新增或刪除導覽點</td><td>在 <code>stops</code> 複製一整站修改；<code>pin</code> 是它在鳥瞰圖上的位置（%）</td></tr>
+  <tr><td>換照片</td><td>見下方「加照片三步驟」</td></tr>
+  <tr><td>改籤詩</td><td><code>data.js</code> 的 <code>guoqian.signs</code>（README 有二十支籤一覽）</td></tr>
+  <tr><td>改致謝名單</td><td><code>data.js</code> 的 <code>thanks</code></td></tr>
+  <tr><td>改顏色、字體</td><td><code>css/style.css</code></td></tr>
+</table>
+
+<h3>一個導覽點的樣子（示意）</h3>
+<pre><code>{
+  id: "longshen",                  // 代號（集章用）
+  title: "宮內深處・龍神",
+  pin: { n: 6, x: 50, y: 16 },     // 鳥瞰圖上的編號與位置（%）
+  ready: true,                     // false 會顯示「製作中」
+  image: "assets/photos/longshen.webp",
+  stamp: "龍神",                   // 印章上的字
+  hotspots: [ { id: "longshenSign", img: "assets/photos/longshen.webp",
+                x: 47.5, y: 49, title: "「龍神」", desc: "點開後的說明" } ],
+  script: [
+    { say: "我們來到廟裡最深處。", pose: "point" },
+    { type: "explore", targets: ["longshenSign"], done: "找到了！" },
+  ],
+}</code></pre>
+<p><code>pose</code> 可以是 <code>default</code>、<code>wave</code>、<code>point</code>、<code>think</code>、<code>happy</code>、<code>fruit</code>、<code>explain</code>、<code>yeah</code>，會切換導覽員的動作照。完整欄位說明請看 <code>README.md</code>。</p>
+
+<h3>加照片三步驟</h3>
+<ol class="steps">
+  <li><b>壓縮</b>：轉成 WebP，寬約 1600px（環景約 3000px），一張盡量 500KB 以內。可用免費的 <a href="https://squoosh.app/" target="_blank">Squoosh</a>。</li>
+  <li><b>放進</b> <code>assets/photos/</code>，並在 <code>data.js</code> 的 <code>photos</code> 登記標題與作者，網站的「照片與資料來源」會自動列出。</li>
+  <li><b>更新離線快取</b>：把路徑加進 <code>sw.js</code> 的 <code>PRECACHE</code>，並把 <code>VERSION</code> 加 1（例如 <code>v74</code> → <code>v75</code>）。</li>
+</ol>
+<div class="tip"><b>改完看不到變化？</b>網站有離線快取。每次改檔都把 <code>sw.js</code> 的 <code>VERSION</code> 加 1，或在瀏覽器按 <code>Ctrl + Shift + R</code> 強制重新整理。</div>
+
+<!-- ============================================================ -->
+<h2 id="publish">5. 放上網路給別人用</h2>
+<p>網站是純靜態網頁，不需要伺服器或資料庫，任何靜態網站空間都能放。最簡單的免費做法是 GitHub Pages：</p>
+<ol class="steps">
+  <li>到原始專案 <a href="https://github.com/Pang-Yiyi/TempleGo" target="_blank">github.com/Pang-Yiyi/TempleGo</a> 按右上角 <b>Fork</b>，複製一份到自己的帳號（或新建 repository，把素材包的檔案全部上傳）。</li>
+  <li>進入該 repository 的 <b>Settings → Pages</b>，Source 選 <code>Deploy from a branch</code>，Branch 選 <code>main</code>、資料夾 <code>/ (root)</code>，按 Save。</li>
+  <li>約一分鐘後，網址會是 <code>https://你的帳號.github.io/repository名稱/</code>。</li>
+  <li>籤卡上的 QR Code 是原網站網址（<code>assets/img/qr-site.png</code>），換成自己網址的 QR Code 圖片即可。</li>
+</ol>
+<p>其他選擇：Netlify、Cloudflare Pages 都可以直接把資料夾拖進去上線。</p>
+
+<!-- ============================================================ -->
+<h2 id="assets">6. 素材目錄</h2>
+<p>
+<span class="tag ok">可再利用</span> 教學與非商業用途可直接使用，請標示出處
+<span class="tag warn">依授權</span> 依原作者授權（如 CC BY-SA 4.0），需標示作者
+<span class="tag no">限本專案</span> 涉及真人肖像或聲音，只授權用在本導覽，不可另作他用
+</p>
+
+<h3>實景照片：本小組 2026 年 11 月實地拍攝（<code>assets/photos/</code>）</h3>
+<p>車牌與未同意入鏡者的臉部已模糊處理。出處請標示「逢甲大學 115 鄉村永續與數位轉譯課程 第五小組」。</p>
+<div class="grid">
+  <figure><img src="assets/photos/temple-front.webp" alt=""><figcaption><b>泰興宮山門</b><code>temple-front.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/front-steps.webp" alt=""><figcaption><b>山門前的石獅與階梯</b><code>front-steps.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/plaza-pano.webp" alt=""><figcaption><b>廟埕半圈環景</b><code>plaza-pano.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/plaza-end.webp" alt=""><figcaption><b>廟埕與山門（全景）</b><code>plaza-end.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/sanchuan-back.webp" alt=""><figcaption><b>三川門背面</b><code>sanchuan-back.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/main-hall-front.webp" alt=""><figcaption><b>正殿外觀（全景）</b><code>main-hall-front.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/main-hall-pano.webp" alt=""><figcaption><b>正殿半圈環景</b><code>main-hall-pano.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/main-hall-altar.webp" alt=""><figcaption><b>正殿神龕</b><code>main-hall-altar.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/guowang-board.webp" alt=""><figcaption><b>「國王宮」木牌</b><code>guowang-board.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/board-wide.webp" alt=""><figcaption><b>「後堂供奉」紅牌與木牌</b><code>board-wide.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/courtyard-pano.webp" alt=""><figcaption><b>中庭半圈環景</b><code>courtyard-pano.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/houyuan-pano.webp" alt=""><figcaption><b>正殿後方桂花樹環景</b><code>houyuan-pano.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/bijiao-front.webp" alt=""><figcaption><b>後殿弼教堂與天公爐</b><code>bijiao-front.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/bijiao-altar.webp" alt=""><figcaption><b>弼教堂</b><code>bijiao-altar.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="assets/photos/longshen.webp" alt=""><figcaption><b>龍神與大榕樹</b><code>longshen.webp</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+</div>
+
+<h3>實景照片：Wikimedia Commons（<code>assets/photos/</code>）</h3>
+<p>使用時請標示作者與 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hant" target="_blank">CC BY-SA 4.0</a>，修改後的版本也要用相同授權釋出。</p>
+<div class="grid">
+  <figure><img src="assets/photos/door-gods-photo.webp" alt=""><figcaption><b>山門門神</b>作者：Isocyclo<br><a href="https://commons.wikimedia.org/wiki/File:202104_WMTW_x_HPCF_workshop_190.jpg" target="_blank">原始頁面</a><br><span class="tag warn">依授權</span></figcaption></figure>
+  <figure><img src="assets/photos/longshen-xiangwei.webp" alt=""><figcaption><b>化胎上的龍神榕與龍神香位</b>作者：Mingwu1977（大茅埔調查團）<br><a href="https://commons.wikimedia.org/wiki/File:%E6%B5%AA%E6%BC%AB%E5%8F%B0%E4%B8%89%E7%B7%9A-%E5%8F%B0%E7%81%A3%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8B%A2-%E5%A4%A7%E8%8C%85%E5%9F%94-%E6%B3%B0%E8%88%88%E5%AE%AE-17.jpg" target="_blank">原始頁面</a><br><span class="tag warn">依授權</span></figcaption></figure>
+  <figure><img src="assets/photos/shanshui-ji.webp" alt=""><figcaption><b>龍神山水祭</b>作者：Mingwu1977（大茅埔調查團）<br><a href="https://commons.wikimedia.org/wiki/File:%E6%B5%AA%E6%BC%AB%E5%8F%B0%E4%B8%89%E7%B7%9A-%E5%8F%B0%E7%81%A3%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8B%A2-%E5%A4%A7%E8%8C%85%E5%9F%94-%E9%BE%8D%E7%A5%9E%E5%B1%B1%E6%B0%B4%E7%A5%AD-%E5%B1%B1%E6%B0%B4%E9%81%B6%E5%A2%83-055.jpg" target="_blank">原始頁面</a><br><span class="tag warn">依授權</span></figcaption></figure>
+  <figure><img src="assets/photos/qushui.webp" alt=""><figcaption><b>大茅埔取水習俗</b>作者：Mingwu1977（大茅埔調查團）<br><a href="https://commons.wikimedia.org/wiki/File:%E6%B5%AA%E6%BC%AB%E5%8F%B0%E4%B8%89%E7%B7%9A-%E5%8F%B0%E7%81%A3%E5%8F%B0%E4%B8%AD%E6%9D%B1%E5%8B%A2-%E5%A4%A7%E8%8C%85%E5%9F%94-%E5%8F%96%E6%B0%B4%E7%BF%92%E4%BF%97-05.jpg" target="_blank">原始頁面</a><br><span class="tag warn">依授權</span></figcaption></figure>
+</div>
+
+<h3>插畫與地圖：本小組繪製（<code>assets/img/</code>，SVG 向量檔）</h3>
+<p>示意圖，非實際比例。SVG 可用 Illustrator、Inkscape、Figma 打開修改，放大不會模糊。</p>
+<div class="grid">
+  <figure><img class="contain" src="assets/img/damaopu-overview.svg" alt=""><figcaption><b>大茅埔總覽圖</b><code>damaopu-overview.svg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/map.svg" alt=""><figcaption><b>泰興宮鳥瞰示意圖</b><code>map.svg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/plaza-scroll.svg" alt=""><figcaption><b>廟埕故事長卷</b><code>plaza-scroll.svg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/kaojiang-scroll.svg" alt=""><figcaption><b>犒將故事長卷</b><code>kaojiang-scroll.svg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/sanshan-scroll.svg" alt=""><figcaption><b>三山國王故事長卷</b><code>sanshan-scroll.svg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/bijiao-scroll.svg" alt=""><figcaption><b>弼教堂故事長卷</b><code>bijiao-scroll.svg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-q-default.svg" alt=""><figcaption><b>Q 版志永哥（5 種動作）</b><code>guide-q-*.svg</code><br><span class="tag no">限本專案</span></figcaption></figure>
+</div>
+
+<h3>志永哥人像（<code>assets/img/guide-real-*.webp</code>、<code>guide.webp</code>）</h3>
+<p>去背照片，已取得志永哥本人同意用於本導覽網站。<b>請勿用在其他作品</b>；若要改作別的導覽，請換成自己的導覽員照片，或改用 Q 版。</p>
+<div class="grid">
+  <figure><img class="contain" src="assets/img/guide-real-intro.webp" alt=""><figcaption><b>開場全身</b><code>guide-real-intro</code><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-default.webp" alt=""><figcaption><b>default</b><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-wave.webp" alt=""><figcaption><b>wave 揮手</b><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-point.webp" alt=""><figcaption><b>point 指</b><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-think.webp" alt=""><figcaption><b>think 思考</b><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-happy.webp" alt=""><figcaption><b>happy 開心</b><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-fruit.webp" alt=""><figcaption><b>fruit 拿水果</b><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-explain.webp" alt=""><figcaption><b>explain 講解</b><br><span class="tag no">限本專案</span></figcaption></figure>
+  <figure><img class="contain" src="assets/img/guide-real-yeah.webp" alt=""><figcaption><b>yeah 比 YA</b><br><span class="tag no">限本專案</span></figcaption></figure>
+</div>
+
+<h3>大茅埔山水籤籤卡（<code>docs/qian/</code>）</h3>
+<p>二十支在地創作的趣味籤詩（十天干各兩支，結合五行與東勢的水果、動植物、大茅埔故事），<b>不是泰興宮的正式籤詩</b>，使用時請保留這個說明。</p>
+<div class="grid">
+  <figure><img src="docs/qian/overview.jpg" alt=""><figcaption><b>二十支籤總覽</b><code>overview.jpg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="docs/qian/qian-01.jpg" alt=""><figcaption><b>第一籤・高接梨</b><code>qian-01.jpg</code>～<code>qian-20.jpg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="docs/qian/qian-09.jpg" alt=""><figcaption><b>第九籤・石虎</b><code>qian-09.jpg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+  <figure><img src="docs/qian/qian-17.jpg" alt=""><figcaption><b>第十七籤・大茅埔圳</b><code>qian-17.jpg</code><br><span class="tag ok">可再利用</span></figcaption></figure>
+</div>
+
+<h3>聲音</h3>
+<table>
+  <tr><th style="width:30%">檔案</th><th>內容與來源</th><th style="width:14%">範圍</th></tr>
+  <tr><td><code>assets/sfx/shake.mp3</code></td><td>搖籤筒、出籤。al.barbosa〈<a href="https://freesound.org/s/149070/" target="_blank">Ama Temple Ceremony with Omikuji</a>〉，CC0，經剪輯</td><td><span class="tag ok">可再利用</span></td></tr>
+  <tr><td><code>assets/sfx/jiao.mp3</code></td><td>擲筊。Rvgerxini〈<a href="https://freesound.org/s/462109/" target="_blank">Dropping pencil</a>〉，CC0，經剪輯</td><td><span class="tag ok">可再利用</span></td></tr>
+  <tr><td><code>assets/sfx/paper.mp3</code></td><td>翻籤紙。Beussa〈<a href="https://freesound.org/s/749880/" target="_blank">Page turned</a>〉，CC0，經剪輯</td><td><span class="tag ok">可再利用</span></td></tr>
+  <tr><td><code>assets/voice/*.mp3</code>（6 句）</td><td>志永哥語音：以本人現場錄音為樣本，用 AI（F5-TTS）合成，不是本人逐句錄製。句子內容見 <code>tools/voice/錄音稿.md</code></td><td><span class="tag no">限本專案</span></td></tr>
+</table>
+
+<h3>其他</h3>
+<table>
+  <tr><th style="width:30%">檔案</th><th>說明</th></tr>
+  <tr><td><code>assets/icons/</code></td><td>網站圖示（瀏覽器分頁、手機主畫面）</td></tr>
+  <tr><td><code>assets/img/qr-site.png</code></td><td>原網站網址的 QR Code，放在籤卡上</td></tr>
+  <tr><td>Pannellum 2.5.6</td><td>環景套件，從 cdnjs 載入，MIT 授權（<a href="https://pannellum.org/" target="_blank">pannellum.org</a>）</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="rights">7. 使用範圍與授權</h2>
+<ul>
+  <li><b>歡迎</b>用於教學、課程示範、學生專題參考、社區導覽等非商業用途，請標示「逢甲大學 115 鄉村永續與數位轉譯課程 第五小組」。</li>
+  <li><b>網路照片</b>（Wikimedia Commons）依原作者授權，使用時要標示作者與授權。</li>
+  <li><b>志永哥的照片、Q 版形象與 AI 語音</b>只授權用在本導覽，請勿另作他用，也請勿用 AI 語音讓他「說」新的句子。</li>
+  <li><b>導覽內容</b>參考：邱民雄〈大茅埔泰興宮三山國王〉、徐登志〈犒將〉（教育部臺灣客語辭典）、《茅埔成庄》（臺中市文化局）、農業部〈我的幸福小地方〉、維基百科〈慶東泰興宮〉、東勢後生添手團〈泰興宮裝置藝術調查〉、逢甲大學人文社會學院《農村慢時光：東勢大茅埔的農業故事》（2025）。</li>
+  <li><b>山水籤</b>是趣味創作，不是泰興宮的正式籤詩；不引導購買、不談療效。</li>
+  <li><b>泰興宮藥籤</b>：網站不放藥籤掃描與藥方。如果要延伸做藥籤相關內容，請先取得廟方同意，並避免呈現藥方與療效。</li>
+  <li>若要拿去拍到更多人的現場照片，請先取得入鏡者同意，未同意者臉部與車牌要模糊。</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="notin">8. 沒有放進來的東西</h2>
+<p>下列資料因為隱私、肖像權或廟方原件等原因，只留在小組成員電腦上，沒有放進素材包。教學上需要的話請聯絡組員：</p>
+<ul>
+  <li>現場拍攝的原始照片與影片（可能拍到未同意的路人）</li>
+  <li>志永哥的原始錄音（AI 語音的聲音樣本）</li>
+  <li>泰興宮藥籤手抄本的照片與掃描檔（原件屬於廟方）</li>
+  <li>查證筆記與開發筆記</li>
+</ul>
+
+<footer>
+  逢甲大學 115 鄉村永續與數位轉譯課程　第五小組：林嗣翰、江柔萱、龎靚伊、貝金翔<br>
+  網站：<a href="https://pang-yiyi.github.io/TempleGo/" target="_blank">pang-yiyi.github.io/TempleGo</a>　·　原始碼：<a href="https://github.com/Pang-Yiyi/TempleGo" target="_blank">github.com/Pang-Yiyi/TempleGo</a>
+</footer>
+
+</div>
+</body>
+</html>
