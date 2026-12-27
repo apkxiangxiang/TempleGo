@@ -3,7 +3,7 @@
   const $ = (id) => document.getElementById(id);
 
   // ---------- 印章存檔（失敗也不影響使用） ----------
-  const STAMP_KEY = "templego-stamps";
+  const STAMP_KEY = "zhiyong-templego-stamps";
   const loadStamps = () => {
     try { return JSON.parse(localStorage.getItem(STAMP_KEY)) || []; } catch { return []; }
   };
@@ -27,10 +27,10 @@
 
   // ---------- 志永哥語音 ----------
   // 語音檔：assets/voice/<句子 SHA-1 前 12 碼>.mp3，清單在 assets/voice/index.json（tools/voice/ 產生）
-  // 一句台詞會拆成句子依序播放；台詞改了雜湊就對不上，那句就不出聲（不會唸錯）
+  // 先找整段一個檔（語氣連貫）；沒有再拆成句子依序播放。台詞改了雜湊就對不上，那段就不出聲（不會唸錯）
   // 志永哥的聲音是 AI 合成，經本人同意使用；開關預設關閉，免得在廟裡突然出聲
-  const VOICE_KEY = "templego-voice";
-  const voice = { on: false, asked: false, have: null, audio: new Audio(), token: 0, urls: new Map() };
+  const VOICE_KEY = "zhiyong-templego-voice";
+  const voice = { on: false, asked: false, have: null, audio: new Audio(), token: 0, urls: new Map(), now: null, then: null, unlocked: false };
   try { const v = localStorage.getItem(VOICE_KEY); voice.on = v === "1"; voice.asked = v !== null; } catch { voice.asked = true; }
   voice.audio.preload = "auto";
   function splitSentences(text) {
@@ -52,21 +52,30 @@
   }
   async function voiceUrl(h) {   // 先抓成 blob 再播：避開 <audio> 分段下載（206）沒辦法放進離線快取
     if (!voice.urls.has(h)) {
-      voice.urls.set(h, fetch(`assets/voice/${h}.mp3`).then((r) => (r.ok ? r.blob() : null))
+      if (location.protocol === "file:") voice.urls.set(h, Promise.resolve(`assets/voice/${h}.mp3`));   // 直接雙擊 index.html：不能 fetch，改直接播檔案
+      else voice.urls.set(h, fetch(`assets/voice/${h}.mp3`).then((r) => (r.ok ? r.blob() : null))
         .then((b) => (b ? URL.createObjectURL(b) : null)).catch(() => null));
     }
     return voice.urls.get(h);
   }
-  // 這段話有沒有配音：每一句都有語音檔才算（結果記起來，不用每次重算雜湊）
-  const voicedCache = new Map();
-  function isVoiced(text) {
-    if (!voice.have?.size || !text || !window.crypto?.subtle) return Promise.resolve(false);
-    if (!voicedCache.has(text)) {
-      voicedCache.set(text, Promise.all(splitSentences(text).map(sentenceHash))
-        .then((hs) => hs.every((h) => voice.have.has(h))).catch(() => false));
+  // 畫面文字 → 唸出來的內容（跟 tools/voice/collect_all.js 的 voiceText 一樣）：不唸資料出處；農曆提示不唸今天日期
+  const voiceText = (t) => t.replace(/（資料：[^）]*）/g, "").replace(/^今天是農曆[^，]+，(?=下一次)/, "").replace(/^今天是農曆[^，]+，(?=剛好)/, "今天").trim();
+  // 這段話要播哪些檔：整段有檔就一個；不然每一句都要有檔；都沒有就是 null（結果記起來，不用每次重算雜湊）
+  const voicePlans = new Map();
+  function voicePlan(text) {
+    if (!voice.have?.size || !text || !window.crypto?.subtle) return Promise.resolve(null);
+    const t = voiceText(text);
+    if (!voicePlans.has(t)) {
+      voicePlans.set(t, (async () => {
+        const whole = await sentenceHash(t);
+        if (voice.have.has(whole)) return [whole];
+        const hs = await Promise.all(splitSentences(t).map(sentenceHash));
+        return hs.length && hs.every((h) => voice.have.has(h)) ? hs : null;
+      })().catch(() => null));
     }
-    return voicedCache.get(text);
+    return voicePlans.get(t);
   }
+  const isVoiced = (text) => voicePlan(text).then(Boolean);
   // 對話框裡的喇叭：這段話有配音才出現
   function updateVoiceBtn(el, text) {
     const b = el?.closest(".bubble")?.querySelector(".voice-btn");
@@ -74,23 +83,52 @@
     b.hidden = true;
     isVoiced(text).then((ok) => { if (el.dataset.full === text) b.hidden = !ok; });
   }
-  function voiceStop() { voice.token++; try { voice.audio.pause(); } catch {} }
-  async function speak(text) {
+  function voiceStop() { voice.token++; try { voice.audio.pause(); } catch {} voice.done?.(); }
+  // 手機規定要在點擊的當下先放過一次聲音，之後才能自動出聲：用一小段靜音解鎖
+  const SILENT = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==";
+  function voiceUnlock() {
+    if (voice.unlocked) return;
+    voice.unlocked = true;
+    try { voice.audio.src = SILENT; voice.audio.play().catch(() => {}); } catch {}
+  }
+  document.addEventListener("click", () => { if (voice.on) voiceUnlock(); }, true);
+  // 目前畫面該說的那一句：卡片關掉、或重新打開聲音時用
+  function screenLine() {
+    const p = [...document.querySelectorAll(".bubble p")].find((el) => el.offsetParent && (el.dataset.full || el.textContent));
+    return p ? p.dataset.full || p.textContent : $("intro").classList.contains("active") ? T.guide.hello : null;
+  }
+  function voiceRest() { voiceStop(); voice.now = screenLine(); }   // 關卡片：停下來，不重講
+  // text 可以是一段或好幾段（依序說，沒配音的那段跳過）；force：按了「聽」的小喇叭，聲音關著也播
+  async function speak(text, force) {
     voiceStop();
+    if (!force) voice.now = text;
     const tk = voice.token;
-    if (!voice.on || !voice.have?.size || !text || !window.crypto?.subtle) return;
-    if (!(await isVoiced(text))) return;   // 只有整段都有配音才播（只配了部分段落，其他段落維持只看文字）
+    if ((!voice.on && !force) || !voice.have?.size || !text) return;
+    const plans = (await Promise.all([].concat(text).filter(Boolean).map(voicePlan))).filter(Boolean);
     if (tk !== voice.token) return;
-    const hs = await Promise.all(splitSentences(text).map(sentenceHash));
-    hs.forEach(voiceUrl);   // 先全部開始下載
-    for (const h of hs) {
-      const url = await voiceUrl(h);
-      if (tk !== voice.token) return;
-      if (!url) continue;
-      voice.audio.src = url;
-      try { await voice.audio.play(); } catch { return; }
-      await new Promise((res) => { voice.audio.onended = voice.audio.onpause = res; });
-      if (tk !== voice.token) return;
+    plans.flat().forEach(voiceUrl);   // 先全部開始下載
+    for (let i = 0; i < plans.length; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 350));   // 段落之間喘口氣
+      for (const h of plans[i]) {
+        const url = await voiceUrl(h);
+        if (tk !== voice.token) return;
+        if (!url) continue;
+        const ended = new Promise((res) => { voice.done = res; voice.audio.onended = voice.audio.onerror = res; });   // 先掛好再播，短句才不會漏接「播完」
+        voice.audio.src = url;
+        try { await voice.audio.play(); } catch (e) { if (e.name === "NotAllowedError") voice.blocked = true; return; }
+        if (tk !== voice.token) return;
+        await ended;
+        if (tk !== voice.token) return;
+      }
+    }
+  }
+  // 聲音開著時，進站就先把這一站的語音存進手機，走到收訊差的地方也聽得到
+  async function voicePrefetch(s) {
+    if (!voice.on || !voice.have?.size || !location.protocol.startsWith("http") || navigator.connection?.saveData) return;
+    const texts = s.script.flatMap((l) => [l.say, l.right, l.wrong, l.done]).concat(s.hotspots.map((h) => h.desc)).filter(Boolean);
+    for (const t of texts) for (const h of (await voicePlan(fill(t))) || []) {
+      if (stop() !== s) return;
+      try { await fetch(`assets/voice/${h}.mp3`); } catch { return; }
     }
   }
   function setVoice(on, quiet) {
@@ -98,28 +136,48 @@
     if (!quiet) { voice.asked = true; $("voiceAsk").hidden = true; try { localStorage.setItem(VOICE_KEY, on ? "1" : "0"); } catch {} }   // quiet：只是開頁時套用上次的設定，不算回答過
     document.querySelectorAll(".voice-btn").forEach((b) => {
       b.setAttribute("aria-pressed", String(on));
-      b.textContent = on ? "🔊" : "🔇";
+      b.textContent = (on ? "🔊" : "🔇") + (b.id === "introVoice" ? (on ? " 志永哥的聲音：開" : " 點我，聽志永哥說話") : "");
       b.setAttribute("aria-label", on ? "關掉志永哥的聲音" : "聽志永哥說");
     });
     if (!on) return voiceStop();
     if (quiet) return;
     toast("志永哥的聲音是 AI 合成，經本人同意使用");
-    // 打開時，唸目前畫面上這一句
-    const p = [...document.querySelectorAll(".bubble p")].find((el) => el.offsetParent && el.textContent);
-    if (p) speak(p.dataset.full || p.textContent);
+    voiceUnlock();
+    speak(voice.now || screenLine());   // 打開時，唸目前畫面上這一段
   }
-  fetch("assets/voice/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => [])
+  // 直接雙擊 index.html 時不能 fetch，改用內容一樣的 index.js
+  const voiceIndexLocal = () => new Promise((res) => {
+    const el = document.createElement("script");
+    el.src = "assets/voice/index.js"; el.onload = () => res(window.VOICE_INDEX || []); el.onerror = () => res([]);
+    document.head.appendChild(el);
+  });
+  (location.protocol === "file:" ? voiceIndexLocal() : fetch("assets/voice/index.json").then((r) => (r.ok ? r.json() : [])).catch(() => []))
     .then((a) => {
       voice.have = new Set(a);
       document.querySelectorAll(".voice-btn").forEach((b) => {
         b.onclick = (e) => { e.stopPropagation(); setVoice(!voice.on); };
+        if (!b.closest(".bubble")) b.hidden = !voice.have.size;   // 首頁和卡片上的喇叭
         const p = b.closest(".bubble")?.querySelector("p");
         if (p?.dataset.full) updateVoiceBtn(p, p.dataset.full);   // 清單載入前就已經在講的那句
       });
       if (voice.have.size) setVoice(voice.on, true);   // 上次打開過就維持打開（手機要點過畫面才會出聲）
       askVoice();   // 清單比總覽圖晚到時，補問一次
+      if (!voice.now) voice.now = screenLine();
+      // 首頁問候：上次開過聲音就直接說；瀏覽器擋下來的話，等第一次碰畫面再說
+      if (voice.on && $("intro").classList.contains("active")) {
+        speak(T.guide.hello);
+        document.addEventListener("click", (e) => {
+          if (voice.blocked && voice.on && $("intro").classList.contains("active") && !e.target.closest("button, .has-card, a")) speak(T.guide.hello);
+        }, { once: true });
+      }
     });
-  // 第一次到總覽圖（志永哥第一次開口的地方）問一次要不要聽聲音；選過就記住，之後用對話框裡的喇叭切換
+  // 第一次按「開始導覽」時問一次要不要聽聲音；選過就記住，之後用喇叭切換
+  function askFirst(go) {
+    if (voice.asked || !voice.have?.size) return go();
+    voice.then = go;
+    $("intro").appendChild($("voiceAsk"));   // 詢問卡原本放在總覽圖，首頁要用就移過來
+    $("voiceAsk").hidden = false;
+  }
   function askVoice() {
     if (voice.asked || !voice.have?.size || !$("overview").classList.contains("active")) return;
     $("voiceAsk").hidden = false;
@@ -129,7 +187,9 @@
     try { localStorage.setItem(VOICE_KEY, on ? "1" : "0"); } catch {}
     $("voiceAsk").hidden = true;
     setVoice(on, true);   // 小卡上已經寫了 AI 合成的說明，不用再跳提示
-    if (on) speak($("ovLine").dataset.full || $("ovLine").textContent);   // 馬上唸這一句（這次點擊也讓手機允許出聲）
+    if (on) voiceUnlock();   // 趁這次點擊讓手機允許出聲
+    const go = voice.then; voice.then = null;
+    if (go) go(); else if (on) speak(voice.now || screenLine());
   }
   $("voiceYes").onclick = () => answerVoice(true);
   $("voiceNo").onclick = () => answerVoice(false);
@@ -223,7 +283,7 @@
 
   $("startBtn").onclick = showOverview;
   $("mapHomeBtn").onclick = showOverview;
-  $("ovHomeBtn").onclick = () => show("intro");
+  $("ovHomeBtn").onclick = () => { show("intro"); speak(T.guide.hello); };
   $("homeBtn").onclick = () => { finishTyping(); destroyPano(); showMap(); };
   $("replayBtn").onclick = () => startStop(stopIndex);
   $("toMapBtn").onclick = showMap;
@@ -243,7 +303,8 @@
       <p class="note">插畫、鳥瞰圖、正殿環景為本團隊繪製的示意圖，非實際比例。</p>
       <p class="note">導覽內容參考：邱民雄〈大茅埔泰興宮三山國王〉、徐登志〈犒將〉（教育部臺灣客語辭典）、《茅埔成庄》（臺中市文化局）、農業部〈我的幸福小地方〉、維基百科〈慶東泰興宮〉、東勢後生添手團〈泰興宮裝置藝術調查〉。</p>
       <p class="note">導覽員介紹：逢甲大學人文社會學院《農村慢時光：東勢大茅埔的農業故事》（2025）。</p>
-      <p class="note">志永哥的語音是用本人現場錄音當樣本，以 AI（F5-TTS）合成，不是本人逐句錄製。</p>
+      <p class="note"><b>關於這個版本：</b>以 <a href="https://github.com/Pang-Yiyi/TempleGo" target="_blank" rel="noopener">Pang-Yiyi/TempleGo</a> 為基礎製作，只新增了更接近真人的志永哥語音和播放設定；其他資料、圖片和設計都依照原始專案。</p>
+      <p class="note">志永哥的語音是用本人現場錄音當樣本，以 AI（VoxCPM2，用本人錄音微調）合成，不是本人逐句錄製。</p>
       <p class="note">求籤音效（CC0，經剪輯）：搖籤筒與出籤取自 al.barbosa〈<a href="https://freesound.org/s/149070/" target="_blank" rel="noopener">Ama Temple Ceremony with Omikuji</a>〉（澳門媽閣廟）；擲筊取自 Rvgerxini〈<a href="https://freesound.org/s/462109/" target="_blank" rel="noopener">Dropping pencil</a>〉；翻紙取自 Beussa〈<a href="https://freesound.org/s/749880/" target="_blank" rel="noopener">Page turned</a>〉。磬聲為程式合成。</p>`;
   }
   $("creditsBtn").onclick = () => { renderCredits(); $("creditsSheet").hidden = false; };
@@ -251,7 +312,7 @@
   // ---------- 致謝卡：謝謝大茅埔調查團 ----------
   // 第一次走完六站、回到地圖時自動跳一次；開場的「致謝」隨時可以打開
   const TK = T.thanks;
-  const THANKS_KEY = "templego.thanksSeen";
+  const THANKS_KEY = "zhiyong-templego.thanksSeen";
   let thanksBack = null;
   function openThanks() {
     if (!TK) return;
@@ -302,12 +363,15 @@
       after = typeof then === "function" ? then : null;
       $("profileClose").textContent = after ? "出發吧 →" : "收起小卡";
       $("profileLayer").hidden = false;
+      speak(P.voice);
       $("profileClose").focus({ preventScroll: true });
     };
     const closeProfile = () => {
       $("profileLayer").hidden = true;
       const go = after; after = null;
-      if (go) go(); else back?.focus?.({ preventScroll: true });
+      if (go) return go();
+      voiceRest();
+      back?.focus?.({ preventScroll: true });
     };
     // 開場：點照片或名牌都能打開
     $("introTag").hidden = false;
@@ -317,14 +381,14 @@
     $("introGuide").classList.add("has-card");
     $("introGuide").onclick = openProfile;
     // 第一次按「開始導覽」先看小卡當自我介紹，之後就直接進總覽圖
-    const SEEN_KEY = "templego.profileSeen";
-    $("startBtn").onclick = () => {
+    const SEEN_KEY = "zhiyong-templego.profileSeen";
+    $("startBtn").onclick = () => askFirst(() => {
       let seen = false;
       try { seen = localStorage.getItem(SEEN_KEY) === "1"; } catch {}
       if (seen) return showOverview();
       try { localStorage.setItem(SEEN_KEY, "1"); } catch {}
       openProfile(null, showOverview);
-    };
+    });
     $("profileClose").onclick = closeProfile;
     $("profileLayer").onclick = (e) => { e.stopPropagation(); if (e.target === e.currentTarget) closeProfile(); };
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("profileLayer").hidden) closeProfile(); });
@@ -361,11 +425,12 @@
         $("campTitle").textContent = c.name;
         $("campDesc").textContent = c.desc || OV.campDesc;
         $("campSheet").hidden = false;
+        speak(c.desc || OV.campDesc);
       };
       $("ovWrap").appendChild(b);
     });
   }
-  $("campClose").onclick = () => ($("campSheet").hidden = true);
+  $("campClose").onclick = () => { $("campSheet").hidden = true; voiceRest(); };
 
   let ovCentered = false;
   function showOverview() {
@@ -455,15 +520,17 @@
     $("pinGo").disabled = !s.ready;
     $("pinGo").textContent = !s.ready ? "製作中，敬請期待" : done ? "再看一次" : "進入導覽";
     $("pinSheet").hidden = false;
+    speak(s.intro);
   }
   $("pinGo").onclick = () => { if (T.stops[pinStop].ready) startStop(pinStop); };
-  $("pinClose").onclick = () => ($("pinSheet").hidden = true);
+  $("pinClose").onclick = () => { $("pinSheet").hidden = true; voiceRest(); };
 
   // ---------- 導覽點 ----------
   function startStop(i) {
     stopIndex = i; step = 0; seen = new Set();
     const s = stop();
     show("stop");
+    voicePrefetch(s);
     $("stopTitle").textContent = s.title;
     $("progress").textContent = s.pin ? `第 ${s.pin.n} 站` : "";
     ["stampLayer", "lookup", "sheet", "counter", "choice"].forEach((id) => ($(id).hidden = true));
@@ -540,14 +607,17 @@
     el.hidden = false;
   }
 
+  let imageLoading = false;
   function playStep() {
+    imageLoading = false;
     const l = line();
     if (!l) return finishStop();
     setPose(l.pose);
     if (l.image && (l.image !== currentImage || sceneMode !== "image")) {
       clearHotspots();
       // 換圖要等圖片載入後，才能捲到 focus 的位置、放熱點
-      return showImage(l.image, () => runStep(l, true));
+      imageLoading = true;   // 載入中先不接受「下一句」，免得連點兩下步驟錯亂
+      return showImage(l.image, () => { imageLoading = false; runStep(l, true); });
     }
     runStep(l, false);
   }
@@ -582,6 +652,7 @@
 
   function next() {
     if (typing) return finishTyping();
+    if (imageLoading) return;
     if (mode !== "talk") return;
     step++;
     playStep();
@@ -824,7 +895,7 @@
         mode = "talk";
         cheer();
         say(fill(l.right));
-        openSheet(h);
+        openSheet(h, fill(l.right));   // 先說「答對」，再接著介紹
         setTimeout(clearHotspots, 600);
       } else {
         el.classList.remove("wrong"); void el.offsetWidth; el.classList.add("wrong");
@@ -887,13 +958,15 @@
   }
 
   // ---------- 說明卡 ----------
-  function openSheet(h) {
+  function openSheet(h, before) {
     $("sheetTitle").textContent = h.title;
     $("sheetDesc").textContent = h.desc;
     $("sheet").hidden = false;
+    speak([before, h.desc]);
   }
   $("sheetClose").onclick = () => {
     $("sheet").hidden = true;
+    voiceRest();
     if (mode === "talk" && line()?.type === "explore") {
       cheer();
       say(fill(line().done || "厲害喔，細節都被你找到了！"));
@@ -1186,7 +1259,11 @@
   const qSay = (s) => typeText($("qianLine"), s, $("qianGuide"));
   const qStage = (html) => { $("qianStage").innerHTML = html; $("qianStage").scrollTop = 0; };
   const qPose = (p) => swapImg($("qianGuide"), T.guide.poses[p] || T.guide.poses.default);
-  const qClose = () => { motionStop(); voiceStop(); $("qianLayer").hidden = true; };
+  const qClose = () => { motionStop(); $("qianLayer").hidden = true; voiceRest(); };
+  // 籤紙上的小喇叭：想聽哪一段就點哪一段
+  const sayBtn = (t) => `<button class="say-btn" type="button" data-say="${esc(t)}" aria-label="聽志永哥說這一段">🔊</button>`;
+  $("qianStage").addEventListener("click", (e) => { const b = e.target.closest(".say-btn"); if (b) { voiceUnlock(); speak(b.dataset.say, true); } });
+  const poemText = (sg) => sg.poem.map((l, i) => l + (i % 2 ? "。" : "，")).join("");
 
   // ── 手機動作：搖手機抽籤、往上甩擲筊 ──
   // iPhone 要在點擊裡先取得「動作與方向」權限；電腦、拒絕權限或偵測不到動作時，改回用點的
@@ -1230,7 +1307,7 @@
 
   // ---------- 求籤音效 ----------
   // 聲音在 js/sfx.js 合成（不放音效檔）；預設關閉，免得在殿內突然出聲
-  const SFX_KEY = "templego-sfx";
+  const SFX_KEY = "zhiyong-templego-sfx";
   const sfx = { on: false, asked: false, ctx: null, kit: null };
   try { const v = localStorage.getItem(SFX_KEY); sfx.on = v === "1"; sfx.asked = v !== null; } catch { sfx.asked = true; }
   function sfxCtx() {
@@ -1456,6 +1533,7 @@
       const j = Y.jiao[r];
       r === "sheng" ? SFX.bell() : SFX.soft();
       $("qRes").innerHTML = `<b>${j.name}</b>${j.desc}`;
+      speak(`${j.name}！${j.desc}`);
       if (r === "sheng") {
         qPose("happy");
         $("qAct").innerHTML = `<button class="btn primary" id="qShow">看籤</button>`;
@@ -1475,6 +1553,7 @@
     const rel = qian.born ? relation(ganWx(qian.born), sg.wx) : "";
     qPose("fruit");
     qSay(sg.say);
+    speak([sg.say, poemText(sg), rel]);   // 先解籤，再唸籤詩和本命
     qStage(`<div class="qian-paper guo" style="--wx:${WX_COLOR[sg.wx]}">
         <p class="kind">大茅埔山水籤</p>
         <h3>第${zhNum(qian.num)}籤</h3>
@@ -1484,7 +1563,7 @@
         <div class="poem">${sg.poem.map((l) => `<span>${l}</span>`).join("")}</div>
         <dl class="advice">${Object.entries(sg.advice).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
         ${rel ? `<p class="born"><b>本命 ${qian.born}${ganWx(qian.born)}</b>${rel}</p>` : ""}
-        <p class="fruit-note"><b>小知識</b>${sg.note}</p>
+        <p class="fruit-note"><b>小知識${sayBtn(sg.note)}</b>${sg.note}</p>
         <p class="season${ss.now ? " now" : ""}">${ss.text}</p>
         <p class="note">${Y.disclaimer}</p>
       </div>
@@ -1502,19 +1581,20 @@
     const sg = L.signs[qian.num - 1];
     qPose("happy");
     qSay(L.resultSay);
+    speak([poemText(sg), sg.say, L.resultSay]);   // 籤詩 → 解說 → 提醒
     qStage(`<div class="qian-paper lao">
         <p class="kind">泰興宮藥籤・${sg.ke}</p>
         <h3>第${zhNum(sg.no)}首</h3>
         <p class="lao-title">${sg.title}</p>
         <div class="poem${sg.poem[0].length <= 4 ? " short" : ""}">${sg.poem.map((l) => `<span>${l}</span>`).join("")}</div>
-        <div class="lao-sec"><b>白話翻譯</b><p>${sg.plain}</p></div>
+        <div class="lao-sec"><b>白話翻譯${sayBtn(sg.plain)}</b><p>${sg.plain}</p></div>
         <div class="lao-sec say"><b>解說</b><p>${sg.say}</p></div>
         <div class="lao-rx"><span class="lao-seal">心藥<br>一帖</span>
-          <b>心藥方</b>
+          <b>心藥方${sayBtn(sg.rx.join("。") + "。" + sg.use)}</b>
           <ol>${sg.rx.map((r) => `<li>${r}</li>`).join("")}</ol>
           <p>用法：${sg.use}</p>
         </div>
-        <p class="fruit-note"><b>小知識</b>${sg.note}</p>
+        <p class="fruit-note"><b>小知識${sayBtn(sg.note)}</b>${sg.note}</p>
         <p class="note">${L.disclaimer}</p>
       </div>
       <button class="btn primary" id="qCard">存成籤卡</button>
@@ -1775,8 +1855,8 @@
 
 
   // ---------- 集章卡（canvas 畫成 PNG，可分享或存檔） ----------
-  const DONE_KEY = "templego-complete";
-  const NAME_KEY = "templego-name";
+  const DONE_KEY = "zhiyong-templego-complete";
+  const NAME_KEY = "zhiyong-templego-name";
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },

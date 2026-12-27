@@ -11,7 +11,7 @@ if not defined PY (
   echo 找不到 Python。請先到 https://www.python.org/downloads/ 安裝，
   echo 安裝時勾選「Add python.exe to PATH」，再重新雙擊這個檔案。
   echo.
-  echo 不想安裝的話，也可以直接看線上版：https://pang-yiyi.github.io/TempleGo/
+  echo 不想安裝的話，也可以直接看線上版：https://apkxiangxiang.github.io/TempleGo/
   echo.
   pause
   exit /b 1

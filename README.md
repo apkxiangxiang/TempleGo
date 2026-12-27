@@ -2,8 +2,12 @@
 
 由在地導覽員「志永哥」帶路的互動式廟宇導覽網站，介紹台中東勢大茅埔的泰興宮（三山國王廟）與庄頭的故事。手機優先、免安裝、可離線使用。
 
-- **網站**：https://pang-yiyi.github.io/TempleGo/
-- **Repo**：https://github.com/Pang-Yiyi/TempleGo
+- **網站（本版本）**：https://apkxiangxiang.github.io/TempleGo/
+- **Repo（本版本）**：https://github.com/apkxiangxiang/TempleGo
+- **原始專案**：https://github.com/Pang-Yiyi/TempleGo （網站 https://pang-yiyi.github.io/TempleGo/ ）
+
+> **關於這個版本**：以 [Pang-Yiyi/TempleGo](https://github.com/Pang-Yiyi/TempleGo) 為基礎製作。**我們只新增了更接近真人的志永哥語音，以及播放語音需要的設定**（首頁與各卡片的喇叭、開始時詢問要不要聲音、首頁問候和人物小卡的語音台詞；網址、QR Code 和離線快取名稱也改成本版本的）。其他資料、文字、圖片和設計都依照原始專案，功勞屬於原作者。
+> 志永哥的語音是用本人錄音以 AI 合成，經本人同意使用，不是本人逐句錄製；只限本專案使用。
 
 > 這份 README 是給組員看的：網站有哪些功能、檔案放在哪、要改內容該動哪裡。
 
@@ -242,7 +246,7 @@ git push
 
 - **每次改了任何檔案都要把 `sw.js` 的 `VERSION` 加 1**，遊客手機才會抓到新版（打開網站時會自動更新）
 - 推之前先在本機打開測一遍，至少把改到的那一站玩到蓋章
-- 檢查是否上線：開 `https://pang-yiyi.github.io/TempleGo/sw.js`，看 `VERSION` 是不是新的
+- 檢查是否上線：開 `https://apkxiangxiang.github.io/TempleGo/sw.js`，看 `VERSION` 是不是新的
 
 ---
 
@@ -279,7 +283,7 @@ git push
 
 ### 功能
 - [ ] 用手機實測「轉動手機看」（iPhone 要允許動作與方向）
-- [x] 志永哥的語音：總覽圖、鳥瞰圖、全部走完，共 6 句（進到各站以後只看文字），用 AI 依本人錄音合成（`tools/voice/`）
+- [x] 志永哥的語音：全站都有，共 337 段（首頁、總覽圖、鳥瞰圖、六站解說與問答、說明卡、求籤與籤詩），整段一個檔，用 AI 依本人錄音合成（`tools/voice/`）
 - [ ] 鳥瞰圖改用空拍照或實測平面圖
 
 ---

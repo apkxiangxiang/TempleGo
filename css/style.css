@@ -465,6 +465,12 @@ h1 {
 /* 語音開關（志永哥名字旁邊） */
 .voice-btn { margin-left: 8px; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2);
   background: transparent; color: var(--gold); font-size: 13px; line-height: 1.5; cursor: pointer; vertical-align: 1px; }
+.say-head { display: flex; align-items: center; gap: 4px; }
+.sheet .say-head .voice-btn { flex: none; }
+.profile-card .say-head { justify-content: center; }
+.profile-card .voice-btn { color: #8e1f16; border-color: rgba(142,31,22,.35); }
+#introVoice { position: relative; margin: 0 0 18px; padding: 7px 16px; font-size: 14px; color: var(--gold-soft); border-color: var(--gold); background: var(--glass); }
+.say-btn { margin-left: 6px; padding: 0 8px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font-size: 12px; line-height: 1.7; cursor: pointer; }
 .voice-btn[aria-pressed="true"] { background: rgba(227,181,74,.18); border-color: var(--gold); }
 .next {
   position: absolute; right: 14px; bottom: 5px;
